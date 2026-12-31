@@ -88,7 +88,7 @@ func (e *ECDSAScheme) AddCryptoToCSR(csr *x509.CertificateRequest) (skPem *pem.B
 	return
 }
 
-func (e *ECDSAScheme) GenerateDefaultCSR(dns string) (skPem *pem.Block, csr *x509.CertificateRequest, err error) {
+func (e *ECDSAScheme) GenerateDefaultCSR(dns []string) (skPem *pem.Block, csr *x509.CertificateRequest, err error) {
 	if e.sk == nil {
 		_, _, err = e.GenerateKeys()
 		if err != nil {
@@ -98,14 +98,14 @@ func (e *ECDSAScheme) GenerateDefaultCSR(dns string) (skPem *pem.Block, csr *x50
 	}
 
 	sub := defaultSubject.ToPKIXName()
-	sub.CommonName = dns
+	sub.CommonName = dns[0]
 
 	csr = &x509.CertificateRequest{
 		SignatureAlgorithm: x509.ECDSAWithSHA256,
 		PublicKeyAlgorithm: x509.ECDSA,
 		PublicKey:          &e.pk,
 		Subject:            sub,
-		DNSNames:           []string{dns},
+		DNSNames:           dns,
 	}
 	csrbytes, err := x509.CreateCertificateRequest(rand.Reader, csr, e.sk)
 	if err != nil {

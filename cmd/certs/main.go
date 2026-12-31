@@ -133,7 +133,11 @@ func doCSR(sch scheme.Scheme) error {
 	var err error
 
 	if cmd.Hostname != "" {
-		skPem, csr, err = sch.GenerateDefaultCSR(cmd.Hostname)
+		dnsNames := splitDNSNames(cmd.Hostname)
+		if len(dnsNames) == 0 {
+			return fmt.Errorf("could not create csr: no hostname provided")
+		}
+		skPem, csr, err = sch.GenerateDefaultCSR(dnsNames)
 		if err != nil {
 			return err
 		}
@@ -164,14 +168,29 @@ func doCSR(sch scheme.Scheme) error {
 			return err
 		}
 		pool := []*x509.Certificate{ca.Cert}
-		if err := certs.Verify(cert, pool, cmd.Hostname); err != nil {
-			return err
+		for _, dns := range csr.DNSNames {
+			if err := certs.Verify(cert, pool, dns); err != nil {
+				return err
+			}
 		}
 		if err := certs.WriteCertificate(cert); err != nil {
 			return err
 		}
 	}
 	return nil
+}
+
+// splitDNSNames parses a comma-separated list of DNS names into a slice,
+// trimming surrounding whitespace and skipping empty entries.
+func splitDNSNames(hostname string) []string {
+	names := []string{}
+	for _, d := range strings.Split(hostname, ",") {
+		d = strings.TrimSpace(d)
+		if d != "" {
+			names = append(names, d)
+		}
+	}
+	return names
 }
 
 func isPiped() bool {
