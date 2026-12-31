@@ -21,7 +21,7 @@ var (
 type Scheme interface {
 	String() string
 	GenerateKeys() (sk crypto.PrivateKey, pk crypto.PublicKey, err error)
-	GenerateDefaultCSR(dns string) (skPem *pem.Block, csr *x509.CertificateRequest, err error)
+	GenerateDefaultCSR(dns []string) (skPem *pem.Block, csr *x509.CertificateRequest, err error)
 	GetSignatureAlgorithm() x509.SignatureAlgorithm
 	AddCryptoToCSR(csr *x509.CertificateRequest) (skPem *pem.Block, err error)
 	PrivateKeyToPem() (skPem *pem.Block, err error)

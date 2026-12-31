@@ -58,7 +58,7 @@ func GenerateCA(sch scheme.Scheme, profile string) (*CA, error) {
 		return nil, err
 	}
 
-	_, csr, err := sch.GenerateDefaultCSR(config.CA.Name)
+	_, csr, err := sch.GenerateDefaultCSR([]string{config.CA.Name})
 	if err != nil {
 		return nil, err
 	}

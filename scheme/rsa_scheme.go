@@ -80,7 +80,7 @@ func (r *RSAScheme) AddCryptoToCSR(csr *x509.CertificateRequest) (skPem *pem.Blo
 	return
 }
 
-func (r *RSAScheme) GenerateDefaultCSR(dns string) (skPem *pem.Block, csr *x509.CertificateRequest, err error) {
+func (r *RSAScheme) GenerateDefaultCSR(dns []string) (skPem *pem.Block, csr *x509.CertificateRequest, err error) {
 	sk, pk, err := r.GenerateKeys()
 	if err != nil {
 		err = fmt.Errorf("issue generating keys for scheme %s %w", r.String(), err)
@@ -88,13 +88,13 @@ func (r *RSAScheme) GenerateDefaultCSR(dns string) (skPem *pem.Block, csr *x509.
 	}
 
 	sub := defaultSubject.ToPKIXName()
-	sub.CommonName = dns
+	sub.CommonName = dns[0]
 	csr = &x509.CertificateRequest{
 		SignatureAlgorithm: x509.SHA256WithRSA,
 		PublicKeyAlgorithm: x509.RSA,
 		PublicKey:          pk,
 		Subject:            sub,
-		DNSNames:           []string{dns},
+		DNSNames:           dns,
 	}
 	csrbytes, err := x509.CreateCertificateRequest(rand.Reader, csr, sk)
 	if err != nil {
